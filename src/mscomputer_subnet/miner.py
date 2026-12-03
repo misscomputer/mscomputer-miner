@@ -220,6 +220,10 @@ SANDBOX_OPS_CAPACITY_RETRY_AFTER = 1
 # document may already have run, so the tenant sees an upstream failure (>= 500),
 # never a definitive 400 or refusal.
 SANDBOX_AGENT_ANSWER_INVALID = "sandbox_agent_answer_invalid"
+# Deploy answers when the local agent cannot be reached or answers badly.
+DEPLOY_AGENT_UNAVAILABLE = "agent_unavailable"
+DEPLOY_AGENT_ANSWER_INVALID = "agent_answer_invalid"
+DEPLOY_AGENT_RETRY_AFTER = 1
 
 
 def _connection_tokens(headers: list[tuple[bytes, bytes]]) -> set[str]:
@@ -1135,12 +1139,30 @@ class MinerNeuron:
                 "ticket": synapse.ticket.model_dump(mode="json"),
             }
             async with self.gate.slot(caller.priority):
-                result = await self.bridge.request(
-                    "POST",
-                    "/v1/assignments",
-                    value=local_request,
-                    response_model=DeployResponseV3,
-                )
+                try:
+                    result = await self.bridge.request(
+                        "POST",
+                        "/v1/assignments",
+                        value=local_request,
+                        response_model=DeployResponseV3,
+                    )
+                except BridgeError as exc:
+                    # The agent refused the assignment: keep its status and
+                    # stable code so the caller can tell a refusal from a fault.
+                    headers = (
+                        {"Retry-After": str(DEPLOY_AGENT_RETRY_AFTER)}
+                        if exc.status_code == 503
+                        else None
+                    )
+                    raise HTTPException(
+                        status_code=exc.status_code, detail=exc.code, headers=headers
+                    ) from exc
+                except ValidationError as exc:
+                    raise HTTPException(
+                        status_code=502, detail=DEPLOY_AGENT_ANSWER_INVALID
+                    ) from exc
+                except (RuntimeError, httpx.HTTPError) as exc:
+                    raise HTTPException(status_code=502, detail=DEPLOY_AGENT_UNAVAILABLE) from exc
             assert isinstance(result, DeployResponseV3)
             return result
 

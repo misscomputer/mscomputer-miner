@@ -9,6 +9,23 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
+TRACEBACK_LIMIT = 4096
+TRACEBACK_HEAD = 512
+_TRACEBACK_GAP = "\n...\n"
+
+
+def bounded_traceback(text: str, limit: int = TRACEBACK_LIMIT) -> str:
+    """Bound a traceback, keeping its head and its tail.
+
+    The innermost frames and the exception line are at the end, so a long
+    traceback keeps all of its tail and only loses the middle.
+    """
+
+    if len(text) <= limit:
+        return text
+    tail = limit - TRACEBACK_HEAD - len(_TRACEBACK_GAP)
+    return text[:TRACEBACK_HEAD] + _TRACEBACK_GAP + text[-tail:]
+
 
 class JSONFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
@@ -61,7 +78,11 @@ class JSONFormatter(logging.Formatter):
                 item = getattr(record, key)
                 value[key] = item[:512] if isinstance(item, str) else item
         if record.exc_info:
-            value["exception"] = self.formatException(record.exc_info)[:4096]
+            exc = record.exc_info[1]
+            if exc is not None:
+                value["exc_type"] = type(exc).__qualname__[:128]
+                value["exc_message"] = str(exc)[:512]
+            value["exception"] = bounded_traceback(self.formatException(record.exc_info))
         return json.dumps(value, separators=(",", ":"))
 
 

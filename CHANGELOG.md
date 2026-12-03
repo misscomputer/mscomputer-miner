@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.1
+
+Recommended update.
+
+- Deploy: the axon now returns the agent's actual refusal status and code
+  instead of HTTP 500. An unreachable agent answers 502.
+- Logging: long error tracebacks keep their final frames, and the exception
+  type and message are logged as separate fields.
+
 ## v0.4.0
 
 Required update; older versions will be phased out.

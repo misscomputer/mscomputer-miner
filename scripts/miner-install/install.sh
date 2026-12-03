@@ -76,11 +76,11 @@ readonly SELFTEST_IMAGE=docker.io/library/busybox@sha256:b7f3d86d6e84fc17718c48b
 # MC_INSTALL_SHA256SUMS=<verified SHA256SUMS of that release> or one by one
 # (MC_INSTALL_AGENT_SHA256, _OBSERVER_, _OPS_HELPER_, _WHEEL_, _LOCK_SHA256),
 # or the build is refused. The public export rewrites these lines.
-readonly PINNED_REF=v0.4.0
+readonly PINNED_REF=v0.4.1
 readonly PINNED_AGENT_SHA256=8156764d859de6366f7ea23e346e7c96fd3adc5b9d650f8c9a5d21e0c3c5ccfd
 readonly PINNED_OBSERVER_SHA256=d93c33891cba91527c6db65d59f2a9af3d1638df1f888de18cb8be255d0bb4d8
 readonly PINNED_OPS_HELPER_SHA256=be1401b12c1c1aefe6f04e663506178eaaec228d7a91620778683635a9c1db1a
-readonly PINNED_WHEEL_SHA256=87dcbd076ad4ae4acfbd0223c2788664b47eda97030ae72b97b73214b7e97fa4
+readonly PINNED_WHEEL_SHA256=2883a7bfedc075f1276f6f8449dd34fe20d3738bea0e7cad96ba24a203c31df1
 readonly PINNED_LOCK_SHA256=bf2cf22a2fae2e794661ff1bc5402f468e07fadaa01ecb680d350f3bb45a5724
 # BUILDINFO recipe of builds made by this installer. Builds without it (the
 # earlier recipe with VCS stamping) are checked against the earlier pin when
